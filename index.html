@@ -15,7 +15,41 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
     
     <script>
-// ... existing code ... -->
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        festive: ['"Mountains of Christmas"', 'cursive']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: radial-gradient(ellipse at top, #0f172a 0%, #040914 65%, #02040a 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Hiệu ứng kính mờ sang trọng */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.65);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.25s ease;
+        }
+
         .glass-card:hover {
             border-color: rgba(250, 204, 21, 0.5);
             transform: translateY(-2px);
@@ -25,7 +59,13 @@
         ::-webkit-scrollbar {
             width: 6px;
         }
-// ... existing code ... -->
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(250, 204, 21, 0.35);
+            border-radius: 9999px;
+        }
         ::-webkit-scrollbar-thumb:hover {
             background: rgba(250, 204, 21, 0.6);
         }
@@ -50,7 +90,55 @@
     <div class="fixed top-10 right-1/4 w-96 h-64 bg-rose-500/10 rounded-full blur-3xl pointer-events-none z-0"></div>
 
     <!-- Header / Thanh điều hướng trên cùng -->
-// ... existing code ... -->
+    <header class="relative z-20 glass-panel border-b border-white/10 sticky top-0">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Tiêu đề -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-500/20 text-xl">
+                    🎄
+                </div>
+                <div>
+                    <h1 class="font-festive text-2xl sm:text-3xl font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-rose-300">
+                        Cây Thông Điều Ước 3D
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Xoay 360°, treo lời chúc & cùng mở quà đêm Giáng Sinh</p>
+                </div>
+            </div>
+
+            <!-- Bộ đếm ngược & Nút tiện ích -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <!-- Đồng hồ đếm ngược tới 25/12 -->
+                <div id="countdownBadge" class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-amber-400/30 flex items-center gap-2 text-xs sm:text-sm">
+                    <i class="fa-regular fa-clock text-amber-400 animate-pulse"></i>
+                    <span id="countdownText" class="font-medium text-amber-100">Đang tính giờ Noel...</span>
+                </div>
+
+                <!-- Nút Chế độ Xem thử đêm Giáng sinh -->
+                <button id="previewToggleBtn" onclick="toggleChristmasPreview()" title="Bật để xem thử cảm giác mở toàn bộ lời chúc vào đêm Giáng Sinh"
+                    class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-gift"></i>
+                    <span id="previewBtnLabel">Xem thử 25/12</span>
+                </button>
+
+                <!-- Nút Nhạc Giáng Sinh -->
+                <button id="musicBtn" onclick="toggleMusic()" title="Bật/Tắt nhạc Jingle Bells"
+                    class="w-9 h-9 rounded-xl glass-panel flex items-center justify-center text-amber-300 hover:bg-white/10 transition">
+                    <i id="musicIcon" class="fa-solid fa-volume-xmark"></i>
+                </button>
+
+                <!-- Nút Chia sẻ -->
+                <button onclick="copyShareLink()" title="Sao chép liên kết mời bạn bè"
+                    class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-500 hover:from-rose-500 hover:to-red-400 text-white text-xs sm:text-sm font-medium shadow-lg shadow-rose-600/25 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-share-nodes"></i>
+                    <span class="hidden md:inline">Mời bạn bè</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
         <!-- CỘT TRÁI (7/12): Khu vực Cây Thông Noel 3D Tương Tác -->
         <section class="lg:col-span-7 flex flex-col items-center">
             
@@ -102,7 +190,162 @@
         </section>
 
         <!-- CỘT PHẢI (5/12): Danh sách lời chúc & Bộ lọc -->
-// ... existing code ... -->
+        <section class="lg:col-span-5 glass-panel rounded-2xl p-4 sm:p-5 shadow-2xl flex flex-col max-h-[760px]">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h2 class="text-lg font-bold text-amber-200 flex items-center gap-2">
+                        <i class="fa-solid fa-envelope-open-text text-rose-400"></i>
+                        Hộp Thư Lời Chúc
+                    </h2>
+                    <p class="text-xs text-slate-400">Hiện có <span id="totalWishesCount" class="text-amber-300 font-bold">0</span> điều ước trên cây</p>
+                </div>
+                <button onclick="autoPlaceOrnament()" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs shadow-lg shadow-amber-400/20 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i> Gửi lời chúc
+                </button>
+            </div>
+
+            <!-- Thanh lọc chế độ Công khai / Riêng tư -->
+            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-950/70 border border-white/10 mb-3 text-xs">
+                <button onclick="setFilter('all')" id="filter-all" class="py-1.5 rounded-lg font-medium bg-amber-500/20 text-amber-200 border border-amber-400/30 transition">
+                    Tất cả
+                </button>
+                <button onclick="setFilter('public')" id="filter-public" class="py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition">
+                    🌍 Công khai
+                </button>
+                <button onclick="setFilter('private')" id="filter-private" class="py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition">
+                    🔒 Riêng tư
+                </button>
+            </div>
+
+            <!-- Ô tìm kiếm theo tên người gửi hoặc người nhận -->
+            <div class="relative mb-3">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="searchInput" oninput="renderWishesList()" placeholder="Tìm tên người gửi hoặc người nhận..."
+                    class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-900/80 border border-white/10 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/60">
+            </div>
+
+            <!-- Danh sách thẻ lời chúc -->
+            <div id="wishesListContainer" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+                <!-- Các thẻ lời chúc render tại đây -->
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         MODAL 1: TẠO LỜI CHÚC MỚI KHI NHẤP LÊN CÂY THÔNG
+    ====================================================================== -->
+    <div id="createWishModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="glass-panel w-full max-w-md rounded-2xl p-5 sm:p-6 shadow-2xl border border-amber-400/30 relative">
+            <button onclick="closeModal('createWishModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div id="modalSelectedIcon" class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-3xl">
+                    🔴
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-amber-200">Treo Điều Ước Lên Cây 3D</h3>
+                    <p class="text-xs text-slate-400">Lời chúc của bạn sẽ tỏa sáng trên tán thông</p>
+                </div>
+            </div>
+
+            <form id="wishForm" class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Tên của bạn *</label>
+                        <input type="text" id="senderName" required maxlength="30" placeholder="VD: Ông Già Noel..."
+                            class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Gửi tới ai *</label>
+                        <input type="text" id="recipientName" required maxlength="30" placeholder="VD: Mọi người / Crush..."
+                            class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Lời chúc Giáng Sinh *</label>
+                    <textarea id="wishMessage" required rows="3" maxlength="400" placeholder="Viết những lời chúc ấm áp nhất tại đây..."
+                        class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400 resize-none"></textarea>
+                </div>
+
+                <!-- Chọn chế độ Công khai / Riêng tư -->
+                <div class="p-3 rounded-xl bg-slate-900/70 border border-white/10 space-y-2.5">
+                    <label class="block text-xs font-semibold text-amber-200">Quyền riêng tư của lời chúc:</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="privacyMode" value="public" checked onchange="togglePinField()" class="peer hidden">
+                            <div class="p-2 rounded-xl border border-white/10 peer-checked:border-emerald-400 peer-checked:bg-emerald-500/20 text-center transition">
+                                <div class="text-sm font-semibold text-emerald-300">🌍 Công khai</div>
+                                <div class="text-[11px] text-slate-400">Ai cũng có thể đọc</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="privacyMode" value="private" onchange="togglePinField()" class="peer hidden">
+                            <div class="p-2 rounded-xl border border-white/10 peer-checked:border-rose-400 peer-checked:bg-rose-500/20 text-center transition">
+                                <div class="text-sm font-semibold text-rose-300">🔒 Riêng tư</div>
+                                <div class="text-[11px] text-slate-400">Khóa bằng mã PIN</div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Ô nhập mã PIN nếu chọn Riêng tư -->
+                    <div id="pinInputWrapper" class="hidden pt-1">
+                        <label class="block text-xs text-rose-300 mb-1">Đặt mật mã mở thư (4 chữ số) *</label>
+                        <input type="text" id="wishPin" maxlength="6" pattern="[0-9]*" inputmode="numeric" placeholder="VD: 2512"
+                            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-rose-400/40 text-sm text-center tracking-widest font-bold text-amber-300 focus:outline-none focus:border-rose-400">
+                        <p class="text-[11px] text-slate-400 mt-1">Chỉ người có mã PIN này mới mở đọc được nội dung bên trong.</p>
+                    </div>
+                </div>
+
+                <!-- Tùy chọn hẹn giờ tới Giáng sinh mới mở -->
+                <label class="flex items-center justify-between p-3 rounded-xl bg-amber-500/10 border border-amber-400/25 cursor-pointer">
+                    <div class="pr-2">
+                        <div class="text-xs font-semibold text-amber-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-hourglass-half text-amber-400"></i> Niêm phong tới đêm Giáng Sinh (25/12)
+                        </div>
+                        <div class="text-[11px] text-slate-400">Giữ bí mật nội dung cho tới đúng ngày Noel</div>
+                    </div>
+                    <input type="checkbox" id="lockUntilChristmas" checked class="w-4 h-4 accent-amber-400 rounded">
+                </label>
+
+                <button type="submit" id="submitWishBtn"
+                    class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 via-red-500 to-amber-500 hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-rose-600/30 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-sleigh"></i> Treo Lên Cây Thông Ngay
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: XEM CHI TIẾT LỜI CHÚC / MỞ KHÓA PIN / ĐẾM NGƯỢC NOEL
+    ====================================================================== -->
+    <div id="viewWishModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="glass-panel w-full max-w-md rounded-2xl p-6 shadow-2xl border border-amber-400/30 relative text-center">
+            <button onclick="closeModal('viewWishModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div id="viewOrnamentIcon" class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-amber-400/20 to-rose-500/20 border border-amber-400/40 flex items-center justify-center text-4xl shadow-lg">
+                🎁
+            </div>
+
+            <div id="viewBadges" class="flex items-center justify-center gap-2 mb-2"></div>
+
+            <h3 class="text-base font-semibold text-slate-300">
+                Từ <span id="viewSender" class="text-amber-300 font-bold"></span>
+                gửi tới <span id="viewRecipient" class="text-rose-300 font-bold"></span>
+            </h3>
+
+            <!-- Khu vực nội dung động (Khóa thời gian / Khóa PIN / Hiển thị thiệp) -->
+            <div id="viewDynamicBody" class="mt-4"></div>
+        </div>
+    </div>
+
+    <!-- Thông báo Toast nổi -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
     <!-- =====================================================================
          SCRIPT: FIREBASE + CÂY THÔNG 3D THREE.JS + ÂM THANH
     ====================================================================== -->
@@ -229,22 +472,19 @@
         let pointerDownPos = { x: 0, y: 0 };
         let isAutoRotating = true;
 
-        // 2. KHỞI TẠO KHÔNG GIAN 3D THREE.JS (LẤY CẢM HỨNG TỪ ẢNH MẪU)
+        // 2. KHỞI TẠO KHÔNG GIAN 3D THREE.JS
         function initThreeScene() {
             const container = document.getElementById('tree3dContainer');
-            const width = container.clientWidth;
-            const height = container.clientHeight;
+            const width = container.clientWidth || 600;
+            const height = container.clientHeight || 500;
 
-            // Scene với sương mù xanh đêm huyền ảo
             scene = new THREE.Scene();
             scene.background = new THREE.Color(0x040914);
             scene.fog = new THREE.FogExp2(0x061021, 0.045);
 
-            // Camera phối cảnh
             camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
             camera.position.set(0, 3.3, 9.2);
 
-            // Renderer khử răng cưa & đổ bóng
             renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
             renderer.setSize(width, height);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -261,17 +501,13 @@
             controls.target.set(0, 2.7, 0);
             controls.minDistance = 4.2;
             controls.maxDistance = 15;
-            controls.maxPolarAngle = Math.PI / 2 - 0.03; // Không cho camera chui xuống dưới mặt tuyết
+            controls.maxPolarAngle = Math.PI / 2 - 0.03;
             controls.autoRotate = isAutoRotating;
             controls.autoRotateSpeed = 0.85;
 
-            // Hệ thống ánh sáng kịch tính giống ảnh tham khảo
             setupLighting();
-
-            // Mặt đất phủ tuyết xanh đêm phản chiếu ánh sáng
             buildSnowGround();
 
-            // Dựng cây thông Noel 3D nhiều tầng nhánh lá chân thực
             treeGroup = new THREE.Group();
             scene.add(treeGroup);
             buildRealisticChristmasTree();
@@ -283,16 +519,10 @@
             placementMarker.visible = false;
             treeGroup.add(placementMarker);
 
-            // Hệ thống tuyết rơi 3D trong không gian
             build3DSnowfall();
-
-            // Render các quả châu / đồ trang trí lên cây
             syncOrnaments3D();
-
-            // Sự kiện tương tác chuột & cảm ứng
             setupPointerEvents(container);
 
-            // Xử lý thay đổi kích thước màn hình
             window.addEventListener('resize', () => {
                 if (!container) return;
                 const w = container.clientWidth;
@@ -302,20 +532,16 @@
                 renderer.setSize(w, h);
             });
 
-            // Bắt đầu vòng lặp render
             animate3D();
         }
 
         function setupLighting() {
-            // Ánh sáng môi trường xanh đêm dịu nhẹ
             const ambientLight = new THREE.AmbientLight(0x1e3a5f, 0.75);
             scene.add(ambientLight);
 
-            // Ánh sáng bán cầu (trời xanh lạnh - đất tuyết phản quang)
             const hemiLight = new THREE.HemisphereLight(0x38bdf8, 0x0f172a, 0.65);
             scene.add(hemiLight);
 
-            // Luồng sáng chiếu từ đỉnh cây xuống (Spotlight tạo hiệu ứng God Rays giống ảnh)
             const topSpot = new THREE.SpotLight(0x7dd3fc, 2.8, 22, Math.PI / 4, 0.65, 1);
             topSpot.position.set(0, 9.5, 0.5);
             topSpot.target.position.set(0, 0, 0);
@@ -325,12 +551,10 @@
             scene.add(topSpot);
             scene.add(topSpot.target);
 
-            // Ánh sáng ấm tỏa ra từ ngôi sao vàng trên đỉnh cây
             const starPointLight = new THREE.PointLight(0xfde047, 2.2, 8);
             starPointLight.position.set(0, 5.75, 0);
             scene.add(starPointLight);
 
-            // Ánh sáng phụ phía trước giúp quả châu đỏ phản chiếu bóng bẩy
             const frontFill = new THREE.DirectionalLight(0xe0f2fe, 0.85);
             frontFill.position.set(4, 5, 7);
             scene.add(frontFill);
@@ -338,7 +562,6 @@
 
         function buildSnowGround() {
             const groundGeo = new THREE.CircleGeometry(24, 64);
-            // Tạo độ gợn sóng nhẹ cho mặt tuyết
             const posAttr = groundGeo.attributes.position;
             for (let i = 0; i < posAttr.count; i++) {
                 const x = posAttr.getX(i);
@@ -363,7 +586,7 @@
         function buildRealisticChristmasTree() {
             foliageMeshes = [];
 
-            // 1. Thân cây gỗ chắc chắn
+            // 1. Thân cây gỗ
             const trunkGeo = new THREE.CylinderGeometry(0.18, 0.34, 1.4, 16);
             const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3e2723, roughness: 0.9 });
             const trunk = new THREE.Mesh(trunkGeo, trunkMat);
@@ -372,12 +595,12 @@
             trunk.receiveShadow = true;
             treeGroup.add(trunk);
 
-            // 2. Tạo 16 tầng cành lá thông xếp xoắn ốc tự nhiên (giống cây thông thật trong ảnh)
+            // 2. 16 tầng cành lá thông xếp xoắn ốc
             const needleColors = [0x0f3d22, 0x14532d, 0x166534, 0x0b2e19];
             const totalTiers = 16;
 
             for (let t = 0; t < totalTiers; t++) {
-                const progress = t / (totalTiers - 1); // 0 ở dưới -> 1 ở đỉnh
+                const progress = t / (totalTiers - 1);
                 const tierY = 0.95 + progress * 4.35;
                 const tierMaxRadius = 2.05 * (1 - progress * 0.86) + 0.12;
                 const branchesInTier = Math.max(5, Math.round(14 * (1 - progress * 0.6)));
@@ -387,9 +610,7 @@
                     const branchLen = tierMaxRadius * (0.88 + Math.random() * 0.22);
                     const branchThickness = 0.36 * (1 - progress * 0.45);
 
-                    // Mỗi nhánh thông là một chùm lá hình nón thuôn nghiêng rủ xuống
                     const branchGeo = new THREE.ConeGeometry(branchThickness, branchLen, 7);
-                    // Xoay hình nón hướng ra ngoài & hơi rủ xuống dưới
                     branchGeo.translate(0, branchLen * 0.45, 0);
                     branchGeo.rotateX(Math.PI / 2 + 0.24 - progress * 0.15);
 
@@ -411,7 +632,7 @@
                 }
             }
 
-            // 3. Dây kim tuyến vàng ánh kim quấn xoắn ốc quanh cây (giống ảnh)
+            // 3. Dây kim tuyến vàng ánh kim
             const tinselPoints = [];
             const turns = 5.5;
             for (let i = 0; i <= 140; i++) {
@@ -433,7 +654,7 @@
             const tinselMesh = new THREE.Mesh(tinselGeo, tinselMat);
             treeGroup.add(tinselMesh);
 
-            // 4. Các bóng đèn LED ấm áp li ti xen kẽ trên tán lá
+            // 4. Các bóng đèn LED ấm áp
             fairyLightMeshes = [];
             const lightPalette = [0xfef08a, 0xfde047, 0x38bdf8, 0xfb7185];
             for (let i = 0; i < 65; i++) {
@@ -452,10 +673,8 @@
                 fairyLightMeshes.push(bulb);
             }
 
-            // 5. Ngôi sao vàng 5 cánh rực rỡ trên đỉnh cây
+            // 5. Ngôi sao trên đỉnh & Luồng hào quang
             buildTopStar();
-
-            // 6. Luồng tia sáng (God Rays) tỏa từ ngôi sao xuống như trong ảnh
             buildGodRays();
         }
 
@@ -489,7 +708,6 @@
             topStarMesh.position.set(0, 5.65, 0);
             treeGroup.add(topStarMesh);
 
-            // Hào quang sáng bao quanh ngôi sao (Sprite)
             const glowCanvas = document.createElement('canvas');
             glowCanvas.width = 128;
             glowCanvas.height = 128;
@@ -514,7 +732,6 @@
         }
 
         function buildGodRays() {
-            // Tạo các nón ánh sáng mờ tỏa ra từ đỉnh ngôi sao xuống nền trời đêm
             starLightRays = new THREE.Group();
             starLightRays.position.set(0, 5.65, 0);
 
@@ -554,7 +771,6 @@
             snowGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
             snowGeo.userData = { velocities };
 
-            // Texture bông tuyết tròn mềm mại
             const canvas = document.createElement('canvas');
             canvas.width = 32;
             canvas.height = 32;
@@ -580,13 +796,11 @@
             scene.add(snowParticles);
         }
 
-        // Tạo mesh 3D cho từng loại vật trang trí (đặc biệt quả châu đỏ bóng bẩy như ảnh)
         function createOrnamentMesh3D(wish) {
             const group = new THREE.Group();
             const typeId = wish.ornamentId || (ORNAMENTS.find(o => o.emoji === wish.ornament)?.id) || 'bauble-red';
 
             if (typeId === 'gift') {
-                // Hộp quà 3D có nơ vàng
                 const boxGeo = new THREE.BoxGeometry(0.24, 0.24, 0.24);
                 const boxMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.35, metalness: 0.2 });
                 const box = new THREE.Mesh(boxGeo, boxMat);
@@ -598,7 +812,6 @@
                 const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.25, 0.25), ribbonMat);
                 group.add(r1, r2);
             } else if (typeId === 'star') {
-                // Ngôi sao nhỏ 3D
                 const starGeo = new THREE.OctahedronGeometry(0.16, 0);
                 const starMat = new THREE.MeshStandardMaterial({
                     color: 0xfef08a,
@@ -610,7 +823,6 @@
                 const star = new THREE.Mesh(starGeo, starMat);
                 group.add(star);
             } else {
-                // Quả châu 3D bóng bẩy phản chiếu ánh sáng (đỏ, vàng, xanh...)
                 const colorMap = {
                     'bauble-red': 0xdc2626,
                     'bauble-gold': 0xfacc15,
@@ -633,7 +845,6 @@
                 sphere.castShadow = true;
                 group.add(sphere);
 
-                // Chuôi kim loại vàng gắn trên đầu quả châu
                 const capGeo = new THREE.CylinderGeometry(0.035, 0.04, 0.05, 12);
                 const capMat = new THREE.MeshStandardMaterial({ color: 0xfde047, metalness: 0.9, roughness: 0.2 });
                 const cap = new THREE.Mesh(capGeo, capMat);
@@ -641,7 +852,6 @@
                 group.add(cap);
             }
 
-            // Vòng sáng báo hiệu nếu thiệp bị khóa riêng tư hoặc hẹn giờ
             if (wish.isPrivate || (wish.timeLocked && !isChristmasUnlocked())) {
                 const ringGeo = new THREE.RingGeometry(0.17, 0.20, 24);
                 const ringMat = new THREE.MeshBasicMaterial({
@@ -659,16 +869,13 @@
             return group;
         }
 
-        // Đồng bộ toàn bộ danh sách lời chúc thành các vật trang trí 3D trên cây
         function syncOrnaments3D() {
             if (!treeGroup) return;
 
-            // Xóa các vật trang trí cũ
             ornamentMeshes.forEach(mesh => treeGroup.remove(mesh));
             ornamentMeshes = [];
 
             wishesList.forEach((wish, idx) => {
-                // Hỗ trợ tương thích ngược nếu dữ liệu cũ chỉ có tọa độ 2D (x, y)
                 let pos3D;
                 if (typeof wish.x3d === 'number' && typeof wish.y3d === 'number' && typeof wish.z3d === 'number') {
                     pos3D = new THREE.Vector3(wish.x3d, wish.y3d, wish.z3d);
@@ -687,7 +894,6 @@
             });
         }
 
-        // Tương tác Raycasting: Rê chuột xem trước vị trí & Click treo/mở quà
         function setupPointerEvents(container) {
             const dom = renderer.domElement;
             const tooltip = document.getElementById('ornamentTooltip');
@@ -703,7 +909,6 @@
 
                 raycaster.setFromCamera(mouse, camera);
 
-                // 1. Kiểm tra rê chuột vào quả châu có sẵn
                 const ornamentHits = raycaster.intersectObjects(ornamentMeshes, true);
                 if (ornamentHits.length > 0) {
                     let hitGroup = ornamentHits[0].object;
@@ -724,7 +929,6 @@
 
                 tooltip.classList.add('hidden');
 
-                // 2. Kiểm tra rê chuột lên tán lá thông để hiện điểm đánh dấu treo đồ
                 const foliageHits = raycaster.intersectObjects(foliageMeshes, false);
                 if (foliageHits.length > 0) {
                     dom.style.cursor = 'crosshair';
@@ -738,7 +942,6 @@
             });
 
             dom.addEventListener('pointerup', (e) => {
-                // Phân biệt thao tác kéo xoay camera (drag) với thao tác nhấp chọn (click)
                 const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
                 if (dist > 6) return;
 
@@ -748,7 +951,6 @@
 
                 raycaster.setFromCamera(mouse, camera);
 
-                // Ưu tiên 1: Nhấp mở quả châu / vật trang trí đã treo
                 const ornamentHits = raycaster.intersectObjects(ornamentMeshes, true);
                 if (ornamentHits.length > 0) {
                     let hitGroup = ornamentHits[0].object;
@@ -761,11 +963,9 @@
                     }
                 }
 
-                // Ưu tiên 2: Nhấp lên tán lá cây thông 3D để treo lời chúc mới
                 const foliageHits = raycaster.intersectObjects(foliageMeshes, false);
                 if (foliageHits.length > 0) {
                     const hitPoint = foliageHits[0].point.clone();
-                    // Đẩy nhẹ ra ngoài bề mặt tán lá 0.08 đơn vị để quả châu nổi rõ đẹp mắt
                     const outwardDir = new THREE.Vector3(hitPoint.x, 0, hitPoint.z).normalize();
                     hitPoint.addScaledVector(outwardDir, 0.08);
 
@@ -785,18 +985,15 @@
 
             if (controls) controls.update();
 
-            // Ngôi sao trên đỉnh xoay nhẹ & phát sáng nhịp nhàng
             if (topStarMesh) {
                 topStarMesh.rotation.y = time * 0.7;
             }
 
-            // Đèn LED trên cây nhấp nháy ấm áp
             fairyLightMeshes.forEach(bulb => {
                 const scale = 0.75 + 0.45 * Math.sin(time * bulb.userData.speed + bulb.userData.phase);
                 bulb.scale.setScalar(scale);
             });
 
-            // Các vòng khóa bảo mật luôn hướng về phía camera
             ornamentMeshes.forEach(group => {
                 group.children.forEach(child => {
                     if (child.userData && child.userData.isBillboard) {
@@ -805,7 +1002,6 @@
                 });
             });
 
-            // Tuyết rơi 3D nhẹ nhàng
             if (snowParticles) {
                 const posAttr = snowParticles.geometry.attributes.position;
                 const vels = snowParticles.geometry.userData.velocities;
@@ -851,7 +1047,53 @@
 
         // 3. KHỞI TẠO FIREBASE & ĐỒNG BỘ THỜI GIAN THỰC
         async function initFirebase() {
-// ... existing code ... -->
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    onAuthStateChanged(auth, (user) => {
+                        currentUser = user;
+                        if (user && db) {
+                            subscribeToWishes();
+                        }
+                    });
+                } else {
+                    renderAll();
+                }
+            } catch (error) {
+                console.warn("Chạy ở chế độ cục bộ:", error);
+                renderAll();
+            }
+        }
+
+        function subscribeToWishes() {
+            if (!db || !currentUser) return;
+            const wishesRef = collection(db, 'artifacts', appId, 'public', 'data', 'wishes');
+
+            onSnapshot(wishesRef, (snapshot) => {
+                const cloudWishes = [];
+                snapshot.forEach((docSnap) => {
+                    cloudWishes.push({ id: docSnap.id, ...docSnap.data() });
+                });
+
+                cloudWishes.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                wishesList = [...cloudWishes, ...SAMPLE_WISHES];
+                renderAll();
+            }, (err) => {
+                console.error("Lỗi đồng bộ Firestore:", err);
+                renderAll();
+            });
+        }
+
         // 4. RENDER GIAO DIỆN CHỌN VẬT TRANG TRÍ & FORM GỬI LỜI CHÚC
         function renderPalette() {
             const paletteEl = document.getElementById('ornamentPalette');
@@ -877,9 +1119,8 @@
             showToast(`Đã chọn ${selectedOrnament.emoji} ${selectedOrnament.label}. Hãy nhấp lên tán cây 3D!`, 'info');
         };
 
-        // Treo ngẫu nhiên lên bề mặt tán cây 3D
         window.autoPlaceOrnament = function() {
-            const p = 0.1 + Math.random() * 0.78; // Chiều cao tương đối từ 10% -> 88%
+            const p = 0.1 + Math.random() * 0.78;
             const y = 1.05 + p * 4.1;
             const r = (1.98 * (1 - p * 0.86) + 0.15);
             const theta = Math.random() * Math.PI * 2;
@@ -905,7 +1146,48 @@
         }
 
         window.closeModal = function(modalId) {
-// ... existing code ... -->
+            const modal = document.getElementById(modalId);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.togglePinField = function() {
+            const privacyMode = document.querySelector('input[name="privacyMode"]:checked')?.value || 'public';
+            const pinWrapper = document.getElementById('pinInputWrapper');
+            const pinInput = document.getElementById('wishPin');
+            if (privacyMode === 'private') {
+                pinWrapper.classList.remove('hidden');
+                pinInput.required = true;
+            } else {
+                pinWrapper.classList.add('hidden');
+                pinInput.required = false;
+                pinInput.value = '';
+            }
+        };
+
+        document.getElementById('wishForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const sender = document.getElementById('senderName').value.trim();
+            const recipient = document.getElementById('recipientName').value.trim();
+            const message = document.getElementById('wishMessage').value.trim();
+            const isPrivate = document.querySelector('input[name="privacyMode"]:checked').value === 'private';
+            const pin = document.getElementById('wishPin').value.trim();
+            const timeLocked = document.getElementById('lockUntilChristmas').checked;
+
+            if (!sender || !recipient || !message) {
+                showToast('Vui lòng điền đầy đủ thông tin!', 'error');
+                return;
+            }
+            if (isPrivate && pin.length < 4) {
+                showToast('Mã PIN riêng tư cần ít nhất 4 chữ số!', 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitWishBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang treo...';
+
             const newWishData = {
                 sender,
                 recipient,
@@ -932,7 +1214,7 @@
                     newWishData.id = 'local-' + Date.now();
                     wishesList.unshift(newWishData);
                     renderAll();
-                    showToast('Đã treo lời chúc lên cây thông 3D (Chế độ cục bộ)! 🎄', 'success');
+                    showToast('Đã treo lời chúc lên cây thông 3D! 🎄', 'success');
                 }
                 closeModal('createWishModal');
             } catch (err) {
@@ -949,8 +1231,304 @@
         });
 
         // 5. HIỂN THỊ VẬT TRANG TRÍ TRÊN CÂY 3D & DANH SÁCH BÊN CẠNH
-// ... existing code ... -->
-        // 8. TIỆN ÍCH KHÁC (TOAST, COPY LINK, ESCAPE HTML)
+        function renderAll() {
+            syncOrnaments3D();
+            renderWishesList();
+        }
+
+        window.setFilter = function(filterType) {
+            currentFilter = filterType;
+            ['all', 'public', 'private'].forEach(type => {
+                const btn = document.getElementById(`filter-${type}`);
+                if (type === filterType) {
+                    btn.className = 'py-1.5 rounded-lg font-medium bg-amber-500/20 text-amber-200 border border-amber-400/30 transition';
+                } else {
+                    btn.className = 'py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition';
+                }
+            });
+            renderWishesList();
+        };
+
+        window.renderWishesList = function() {
+            const container = document.getElementById('wishesListContainer');
+            const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+            document.getElementById('totalWishesCount').textContent = wishesList.length;
+
+            const filtered = wishesList.filter(w => {
+                if (currentFilter === 'public' && w.isPrivate) return false;
+                if (currentFilter === 'private' && !w.isPrivate) return false;
+                if (keyword) {
+                    const matchSender = (w.sender || '').toLowerCase().includes(keyword);
+                    const matchRecipient = (w.recipient || '').toLowerCase().includes(keyword);
+                    if (!matchSender && !matchRecipient) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-slate-400 text-sm">
+                        <div class="text-3xl mb-2">🎅</div>
+                        Không tìm thấy lời chúc nào phù hợp. Hãy treo điều ước đầu tiên lên cây nhé!
+                    </div>
+                `;
+                return;
+            }
+
+            const unlockedTime = isChristmasUnlocked();
+
+            container.innerHTML = filtered.map(wish => {
+                const isTimeSealed = wish.timeLocked && !unlockedTime;
+                let previewSnippet = '';
+                if (isTimeSealed) {
+                    previewSnippet = `<span class="text-amber-300/90 italic"><i class="fa-solid fa-hourglass-half mr-1"></i>Niêm phong chờ tới đêm Giáng Sinh 25/12...</span>`;
+                } else if (wish.isPrivate) {
+                    previewSnippet = `<span class="text-rose-300/90 italic"><i class="fa-solid fa-lock mr-1"></i>Lời chúc riêng tư — Nhấp để nhập mã PIN mở đọc</span>`;
+                } else {
+                    previewSnippet = `<span class="text-slate-200">"${escapeHtml(wish.message)}"</span>`;
+                }
+
+                return `
+                    <div onclick="openWishDetail('${wish.id}')" class="glass-card rounded-xl p-3 cursor-pointer">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-slate-900/90 border border-white/10 flex items-center justify-center text-2xl shrink-0">
+                                ${wish.ornament}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <div class="text-xs font-bold text-amber-200 truncate">
+                                        ${escapeHtml(wish.sender)} <span class="text-slate-400 font-normal">→</span> <span class="text-rose-300">${escapeHtml(wish.recipient)}</span>
+                                    </div>
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        ${wish.isPrivate 
+                                            ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-medium border border-rose-500/30">🔒 Riêng tư</span>' 
+                                            : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-medium border border-emerald-500/30">🌍 Công khai</span>'
+                                        }
+                                    </div>
+                                </div>
+                                <p class="text-xs line-clamp-2 leading-relaxed">
+                                    ${previewSnippet}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // 6. LOGIC MỞ ĐỌC LỜI CHÚC (KIỂM TRA THỜI GIAN NOEL & MÃ PIN RIÊNG TƯ)
+        window.openWishDetail = function(wishId) {
+            const wish = wishesList.find(w => w.id === wishId);
+            if (!wish) return;
+            activeWishToView = wish;
+
+            document.getElementById('viewOrnamentIcon').textContent = wish.ornament;
+            document.getElementById('viewSender').textContent = wish.sender;
+            document.getElementById('viewRecipient').textContent = wish.recipient;
+
+            const badgesEl = document.getElementById('viewBadges');
+            badgesEl.innerHTML = `
+                ${wish.isPrivate 
+                    ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-xs border border-rose-500/30">🔒 Thiệp Riêng Tư</span>' 
+                    : '<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs border border-emerald-500/30">🌍 Thiệp Công Khai</span>'
+                }
+                ${wish.timeLocked 
+                    ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs border border-amber-500/30">🎄 Mở lúc Noel</span>' 
+                    : '<span class="px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-xs border border-sky-500/30">✨ Đọc ngay</span>'
+                }
+            `;
+
+            const bodyEl = document.getElementById('viewDynamicBody');
+            const isTimeSealed = wish.timeLocked && !isChristmasUnlocked();
+
+            if (isTimeSealed) {
+                bodyEl.innerHTML = `
+                    <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-400/30 space-y-3">
+                        <div class="text-3xl">⏳🎁</div>
+                        <h4 class="text-sm font-bold text-amber-200">Hộp Quà Đang Được Niêm Phong!</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Người gửi đã hẹn giờ chỉ mở lời chúc này vào đúng <strong>Đêm Giáng Sinh (25/12)</strong>. Hãy quay lại khi chuông Noel điểm nhé!
+                        </p>
+                        <button onclick="enablePreviewFromModal()" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 text-xs font-semibold transition">
+                            <i class="fa-solid fa-wand-sparkles mr-1"></i> Bật chế độ "Xem thử 25/12" để đọc ngay
+                        </button>
+                    </div>
+                `;
+            } else if (wish.isPrivate) {
+                bodyEl.innerHTML = `
+                    <div class="p-4 rounded-xl bg-rose-500/10 border border-rose-400/30 space-y-3">
+                        <div class="text-3xl">🔐</div>
+                        <h4 class="text-sm font-bold text-rose-200">Lời Chúc Riêng Tư</h4>
+                        <p class="text-xs text-slate-300">Nhập mã PIN do người gửi cung cấp để mở thiệp:</p>
+                        <div class="flex gap-2 max-w-xs mx-auto">
+                            <input type="password" id="unlockPinInput" maxlength="6" placeholder="Nhập PIN..."
+                                class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-rose-400/40 text-center tracking-widest font-bold text-amber-300 focus:outline-none">
+                            <button onclick="verifyWishPin()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">
+                                Mở khóa
+                            </button>
+                        </div>
+                        <p id="pinErrorMsg" class="text-xs text-rose-400 hidden">Mã PIN chưa chính xác, vui lòng thử lại!</p>
+                    </div>
+                `;
+            } else {
+                renderUnlockedWishContent(wish);
+            }
+
+            const modal = document.getElementById('viewWishModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.verifyWishPin = function() {
+            if (!activeWishToView) return;
+            const entered = document.getElementById('unlockPinInput').value.trim();
+            if (entered === activeWishToView.pin) {
+                renderUnlockedWishContent(activeWishToView);
+            } else {
+                document.getElementById('pinErrorMsg').classList.remove('hidden');
+            }
+        };
+
+        function renderUnlockedWishContent(wish) {
+            const bodyEl = document.getElementById('viewDynamicBody');
+            bodyEl.innerHTML = `
+                <div class="p-5 rounded-2xl bg-gradient-to-b from-slate-900/90 to-slate-950/90 border border-amber-400/30 shadow-inner relative overflow-hidden">
+                    <div class="text-amber-400/30 text-4xl font-serif absolute top-2 left-3">“</div>
+                    <p class="text-sm sm:text-base text-amber-50 leading-relaxed whitespace-pre-line relative z-10 py-2">
+                        ${escapeHtml(wish.message)}
+                    </p>
+                    <div class="text-amber-400/30 text-4xl font-serif absolute bottom-0 right-3">”</div>
+                </div>
+                <div class="mt-3 text-xs text-emerald-300 flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-sparkles"></i> Chúc một mùa Giáng Sinh tràn ngập yêu thương!
+                </div>
+            `;
+        }
+
+        // 7. ĐẾM NGƯỢC GIÁNG SINH & CHẾ ĐỘ XEM THỬ 25/12
+        function getNextChristmasDate() {
+            const now = new Date();
+            const year = now.getFullYear();
+            let xmas = new Date(year, 11, 25, 0, 0, 0); // 25/12 lúc 00:00:00
+            // Nếu đang trong ngày 25/12 hoặc 26/12 thì coi như đã tới Giáng sinh
+            if (now.getMonth() === 11 && (now.getDate() === 25 || now.getDate() === 26)) {
+                return null;
+            }
+            if (now > xmas) {
+                xmas = new Date(year + 1, 11, 25, 0, 0, 0);
+            }
+            return xmas;
+        }
+
+        function isChristmasUnlocked() {
+            if (isPreviewChristmas) return true;
+            return getNextChristmasDate() === null;
+        }
+
+        function updateCountdown() {
+            const textEl = document.getElementById('countdownText');
+            if (isPreviewChristmas) {
+                textEl.innerHTML = `<span class="text-emerald-300 font-bold">Đang xem thử đêm 25/12 ✨</span>`;
+                return;
+            }
+            const target = getNextChristmasDate();
+            if (!target) {
+                textEl.innerHTML = `<span class="text-emerald-300 font-bold">🎄 MERRY CHRISTMAS! Đã mở quà!</span>`;
+                return;
+            }
+            const diff = target - new Date();
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / 1000 / 60) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+            textEl.textContent = `Còn ${days} ngày ${hours}g ${mins}p ${secs}s tới Noel`;
+        }
+
+        window.toggleChristmasPreview = function() {
+            isPreviewChristmas = !isPreviewChristmas;
+            const btn = document.getElementById('previewToggleBtn');
+            const label = document.getElementById('previewBtnLabel');
+
+            if (isPreviewChristmas) {
+                btn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-amber-400 bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/30 transition flex items-center gap-1.5';
+                label.textContent = 'Đang mở quà 25/12';
+                showToast('Đã bật chế độ Đêm Giáng Sinh! Tất cả lời chúc hẹn giờ đã được mở khóa 🎁', 'success');
+            } else {
+                btn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25 transition flex items-center gap-1.5';
+                label.textContent = 'Xem thử 25/12';
+                showToast('Đã quay lại chế độ đếm ngược thực tế ⏳', 'info');
+            }
+            updateCountdown();
+            renderAll();
+        };
+
+        window.enablePreviewFromModal = function() {
+            if (!isPreviewChristmas) {
+                toggleChristmasPreview();
+            }
+            if (activeWishToView) {
+                openWishDetail(activeWishToView.id);
+            }
+        };
+
+        // 8. NHẠC GIÁNG SINH (WEB AUDIO API - KHÔNG CẦN FILE MP3 NGOÀI)
+        let audioCtx = null;
+        let isMusicPlaying = false;
+        let musicTimer = null;
+
+        const JINGLE_BELLS_NOTES = [
+            [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
+            [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
+            [659.25, 0.25], [783.99, 0.25], [523.25, 0.35], [587.33, 0.15], [659.25, 0.8],
+            [698.46, 0.25], [698.46, 0.25], [698.46, 0.35], [698.46, 0.15],
+            [698.46, 0.25], [659.25, 0.25], [659.25, 0.25], [659.25, 0.25],
+            [659.25, 0.25], [587.33, 0.25], [587.33, 0.25], [659.25, 0.25], [587.33, 0.5], [783.99, 0.5]
+        ];
+
+        window.toggleMusic = function() {
+            const icon = document.getElementById('musicIcon');
+            if (isMusicPlaying) {
+                isMusicPlaying = false;
+                clearTimeout(musicTimer);
+                icon.className = 'fa-solid fa-volume-xmark';
+                showToast('Đã tắt nhạc nền Giáng Sinh', 'info');
+            } else {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                isMusicPlaying = true;
+                icon.className = 'fa-solid fa-music animate-bounce';
+                showToast('Đang phát giai điệu Jingle Bells 🎶', 'success');
+                playMelodyLoop(0);
+            }
+        };
+
+        function playMelodyLoop(idx) {
+            if (!isMusicPlaying) return;
+            const [freq, dur] = JINGLE_BELLS_NOTES[idx % JINGLE_BELLS_NOTES.length];
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            
+            gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur * 0.9);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + dur);
+
+            musicTimer = setTimeout(() => {
+                playMelodyLoop(idx + 1);
+            }, dur * 1000 + 40);
+        }
+
+        // 9. TIỆN ÍCH KHÁC (TOAST, COPY LINK, ESCAPE HTML)
         window.showToast = function(msg, type = 'info') {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
