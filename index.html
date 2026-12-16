@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cây Thông Noel & Lời Chúc Giáng Sinh</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Mountains of Christmas -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    
+    <script>
+// ... existing code ... -->
+        .glass-card:hover {
+            border-color: rgba(250, 204, 21, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+// ... existing code ... -->
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(250, 204, 21, 0.6);
+        }
+
+        /* Container Canvas 3D */
+        #tree3dContainer canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            outline: none;
+            cursor: grab;
+        }
+        #tree3dContainer canvas:active {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body class="relative flex flex-col min-h-screen selection:bg-amber-500 selection:text-slate-900">
+
+    <!-- Ánh sáng cực quang mờ ảo phía trên -->
+    <div class="fixed top-0 left-1/4 w-96 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none z-0"></div>
+    <div class="fixed top-10 right-1/4 w-96 h-64 bg-rose-500/10 rounded-full blur-3xl pointer-events-none z-0"></div>
+
+    <!-- Header / Thanh điều hướng trên cùng -->
+// ... existing code ... -->
+        <!-- CỘT TRÁI (7/12): Khu vực Cây Thông Noel 3D Tương Tác -->
+        <section class="lg:col-span-7 flex flex-col items-center">
+            
+            <!-- Thanh chọn vật trang trí -->
+            <div class="w-full glass-panel rounded-2xl p-3 sm:p-4 mb-4 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <span class="text-xs sm:text-sm font-semibold text-amber-200 flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
+                        Chọn đồ trang trí & Chạm lên cây 3D
+                    </span>
+                    <div class="flex items-center gap-1.5">
+                        <button id="autoRotateBtn" onclick="toggleAutoRotate()" class="text-xs px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 hover:bg-sky-500/30 transition flex items-center gap-1">
+                            <i id="autoRotateIcon" class="fa-solid fa-arrows-rotate fa-spin"></i>
+                            <span id="autoRotateText">Tự xoay: BẬT</span>
+                        </button>
+                        <button onclick="autoPlaceOrnament()" class="text-xs px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 transition">
+                            <i class="fa-solid fa-shuffle mr-1"></i>Treo ngẫu nhiên
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Danh sách các loại vật trang trí -->
+                <div id="ornamentPalette" class="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                    <!-- Sẽ được render bằng JS -->
+                </div>
+            </div>
+
+            <!-- Khung chứa Cây Thông Noel 3D (Three.js) -->
+            <div class="relative w-full h-[460px] sm:h-[540px] rounded-2xl overflow-hidden border border-sky-400/20 shadow-[0_0_50px_rgba(14,165,233,0.15)] bg-[#040914] select-none">
+                <div id="tree3dContainer" class="w-full h-full"></div>
+
+                <!-- Nhãn thông tin nhanh khi di chuột qua vật trang trí 3D -->
+                <div id="ornamentTooltip" class="hidden pointer-events-none absolute z-30 px-3 py-1.5 rounded-xl bg-slate-950/90 border border-amber-400/50 text-xs text-white shadow-xl backdrop-blur-md transform -translate-x-1/2 -translate-y-full -mt-3">
+                </div>
+
+                <!-- Nút Reset góc nhìn camera -->
+                <button onclick="resetCameraView()" title="Đặt lại góc nhìn ban đầu"
+                    class="absolute bottom-3 right-3 z-20 px-2.5 py-1.5 rounded-xl glass-panel text-xs text-slate-300 hover:text-amber-300 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-crosshairs"></i> Góc nhìn chuẩn
+                </button>
+            </div>
+
+            <!-- Chú thích hướng dẫn nhanh bên dưới cây -->
+            <div class="mt-2.5 text-center text-xs text-slate-400 flex flex-wrap items-center justify-center gap-4">
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-hand-pointer text-sky-400"></i> Kéo chuột / vuốt để xoay 360° & cuộn để thu phóng</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Chạm tán lá để treo điều ước</span>
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-gift text-amber-400"></i> Chạm quả châu trên cây để mở thiệp</span>
+            </div>
+        </section>
+
+        <!-- CỘT PHẢI (5/12): Danh sách lời chúc & Bộ lọc -->
+// ... existing code ... -->
+    <!-- =====================================================================
+         SCRIPT: FIREBASE + CÂY THÔNG 3D THREE.JS + ÂM THANH
+    ====================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 1. CẤU HÌNH DANH SÁCH VẬT TRANG TRÍ 3D
+        const ORNAMENTS = [
+            { id: 'bauble-red', emoji: '🔴', label: 'Châu đỏ', color: 0xdc2626 },
+            { id: 'bauble-gold', emoji: '🟡', label: 'Châu vàng', color: 0xfacc15 },
+            { id: 'bell', emoji: '🔔', label: 'Chuông vàng', color: 0xf59e0b },
+            { id: 'gift', emoji: '🎁', label: 'Hộp quà', color: 0xe11d48 },
+            { id: 'candy', emoji: '🍬', label: 'Kẹo gậy', color: 0xf43f5e },
+            { id: 'snowflake', emoji: '❄️', label: 'Bông tuyết', color: 0x38bdf8 },
+            { id: 'star', emoji: '⭐', label: 'Ngôi sao', color: 0xfde047 },
+            { id: 'sock', emoji: '🧦', label: 'Tất Noel', color: 0xb91c1c }
+        ];
+
+        // Dữ liệu mẫu khởi tạo sẵn với tọa độ 3D (x3d, y3d, z3d) gắn quanh tán cây thông
+        const SAMPLE_WISHES = [
+            {
+                id: 'sample-1',
+                sender: 'Ông Già Noel 🎅',
+                recipient: 'Tất cả mọi người',
+                message: 'Chúc bạn một mùa Giáng sinh an lành, ấm áp bên gia đình và những người thân yêu! Mọi điều ước tốt đẹp nhất sẽ sớm thành hiện thực.',
+                ornament: '🔴',
+                ornamentId: 'bauble-red',
+                x3d: 0.45, y3d: 4.3, z3d: 0.55,
+                isPrivate: false,
+                pin: '',
+                timeLocked: false,
+                isSample: true
+            },
+            {
+                id: 'sample-2',
+                sender: 'Minh Anh',
+                recipient: 'Người thương (PIN: 1234)',
+                message: 'Giáng sinh này dù bận rộn nhưng vẫn muốn gửi tới cậu một cái ôm thật ấm áp. Cảm ơn vì đã luôn đồng hành cùng tớ suốt năm qua! ❤️',
+                ornament: '🔴',
+                ornamentId: 'bauble-red',
+                x3d: -0.95, y3d: 2.8, z3d: 0.92,
+                isPrivate: true,
+                pin: '1234',
+                timeLocked: false,
+                isSample: true
+            },
+            {
+                id: 'sample-3',
+                sender: 'Hoàng Nam',
+                recipient: 'Hội bạn thân',
+                message: 'Hẹn tối 25/12 quẩy hết mình nhé anh em! Chúc cả nhóm năm mới tiền đầy túi, tình đầy tim!',
+                ornament: '🔴',
+                ornamentId: 'bauble-red',
+                x3d: 1.15, y3d: 2.1, z3d: 1.05,
+                isPrivate: false,
+                pin: '',
+                timeLocked: true,
+                isSample: true
+            },
+            {
+                id: 'sample-4',
+                sender: 'Tuyết Nhi',
+                recipient: 'Bản thân của tương lai',
+                message: 'Mong rằng khi mở lời chúc này vào đêm Noel, mọi dự định cuối năm của mình đều đã hoàn thành xuất sắc. Cố lên tôi ơi!',
+                ornament: '🟡',
+                ornamentId: 'bauble-gold',
+                x3d: -0.55, y3d: 1.4, z3d: -1.65,
+                isPrivate: false,
+                pin: '',
+                timeLocked: true,
+                isSample: true
+            },
+            {
+                id: 'sample-5',
+                sender: 'Bí Mật',
+                recipient: 'Crush (PIN: 1234)',
+                message: 'Đêm Giáng sinh năm nay nếu cậu rảnh, mình cùng đi dạo phố ngắm đèn Noel nhé? 😉',
+                ornament: '🎁',
+                ornamentId: 'gift',
+                x3d: 1.35, y3d: 1.2, z3d: -1.15,
+                isPrivate: true,
+                pin: '1234',
+                timeLocked: true,
+                isSample: true
+            },
+            {
+                id: 'sample-6',
+                sender: 'Lan Phương',
+                recipient: 'Gia đình yêu dấu',
+                message: 'Cầu mong ba mẹ luôn mạnh khỏe, bình an. Giáng sinh an lành tới mọi nhà!',
+                ornament: '🔴',
+                ornamentId: 'bauble-red',
+                x3d: -1.42, y3d: 1.6, z3d: 0.72,
+                isPrivate: false,
+                pin: '',
+                timeLocked: false,
+                isSample: true
+            }
+        ];
+
+        // Trạng thái ứng dụng
+        let selectedOrnament = ORNAMENTS[0];
+        let pendingCoords3D = { x3d: 0, y3d: 2.5, z3d: 1.2 };
+        let wishesList = [...SAMPLE_WISHES];
+        let currentFilter = 'all';
+        let isPreviewChristmas = false;
+        let activeWishToView = null;
+
+        // Biến Firebase
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let appId = typeof __app_id !== 'undefined' ? __app_id : 'christmas-tree-vn';
+
+        // Biến Three.js 3D Scene
+        let scene, camera, renderer, controls;
+        let treeGroup, foliageMeshes = [], ornamentMeshes = [];
+        let fairyLightMeshes = [], snowParticles, starLightRays, topStarMesh;
+        let placementMarker;
+        let raycaster = new THREE.Raycaster();
+        let mouse = new THREE.Vector2();
+        let pointerDownPos = { x: 0, y: 0 };
+        let isAutoRotating = true;
+
+        // 2. KHỞI TẠO KHÔNG GIAN 3D THREE.JS (LẤY CẢM HỨNG TỪ ẢNH MẪU)
+        function initThreeScene() {
+            const container = document.getElementById('tree3dContainer');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            // Scene với sương mù xanh đêm huyền ảo
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x040914);
+            scene.fog = new THREE.FogExp2(0x061021, 0.045);
+
+            // Camera phối cảnh
+            camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+            camera.position.set(0, 3.3, 9.2);
+
+            // Renderer khử răng cưa & đổ bóng
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.15;
+            container.appendChild(renderer.domElement);
+
+            // OrbitControls: Xoay 360 độ mượt mà bằng chuột & cảm ứng
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.target.set(0, 2.7, 0);
+            controls.minDistance = 4.2;
+            controls.maxDistance = 15;
+            controls.maxPolarAngle = Math.PI / 2 - 0.03; // Không cho camera chui xuống dưới mặt tuyết
+            controls.autoRotate = isAutoRotating;
+            controls.autoRotateSpeed = 0.85;
+
+            // Hệ thống ánh sáng kịch tính giống ảnh tham khảo
+            setupLighting();
+
+            // Mặt đất phủ tuyết xanh đêm phản chiếu ánh sáng
+            buildSnowGround();
+
+            // Dựng cây thông Noel 3D nhiều tầng nhánh lá chân thực
+            treeGroup = new THREE.Group();
+            scene.add(treeGroup);
+            buildRealisticChristmasTree();
+
+            // Điểm đánh dấu xem trước khi rê chuột lên cây
+            const markerGeo = new THREE.SphereGeometry(0.11, 16, 16);
+            const markerMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.85 });
+            placementMarker = new THREE.Mesh(markerGeo, markerMat);
+            placementMarker.visible = false;
+            treeGroup.add(placementMarker);
+
+            // Hệ thống tuyết rơi 3D trong không gian
+            build3DSnowfall();
+
+            // Render các quả châu / đồ trang trí lên cây
+            syncOrnaments3D();
+
+            // Sự kiện tương tác chuột & cảm ứng
+            setupPointerEvents(container);
+
+            // Xử lý thay đổi kích thước màn hình
+            window.addEventListener('resize', () => {
+                if (!container) return;
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            });
+
+            // Bắt đầu vòng lặp render
+            animate3D();
+        }
+
+        function setupLighting() {
+            // Ánh sáng môi trường xanh đêm dịu nhẹ
+            const ambientLight = new THREE.AmbientLight(0x1e3a5f, 0.75);
+            scene.add(ambientLight);
+
+            // Ánh sáng bán cầu (trời xanh lạnh - đất tuyết phản quang)
+            const hemiLight = new THREE.HemisphereLight(0x38bdf8, 0x0f172a, 0.65);
+            scene.add(hemiLight);
+
+            // Luồng sáng chiếu từ đỉnh cây xuống (Spotlight tạo hiệu ứng God Rays giống ảnh)
+            const topSpot = new THREE.SpotLight(0x7dd3fc, 2.8, 22, Math.PI / 4, 0.65, 1);
+            topSpot.position.set(0, 9.5, 0.5);
+            topSpot.target.position.set(0, 0, 0);
+            topSpot.castShadow = true;
+            topSpot.shadow.mapSize.width = 1024;
+            topSpot.shadow.mapSize.height = 1024;
+            scene.add(topSpot);
+            scene.add(topSpot.target);
+
+            // Ánh sáng ấm tỏa ra từ ngôi sao vàng trên đỉnh cây
+            const starPointLight = new THREE.PointLight(0xfde047, 2.2, 8);
+            starPointLight.position.set(0, 5.75, 0);
+            scene.add(starPointLight);
+
+            // Ánh sáng phụ phía trước giúp quả châu đỏ phản chiếu bóng bẩy
+            const frontFill = new THREE.DirectionalLight(0xe0f2fe, 0.85);
+            frontFill.position.set(4, 5, 7);
+            scene.add(frontFill);
+        }
+
+        function buildSnowGround() {
+            const groundGeo = new THREE.CircleGeometry(24, 64);
+            // Tạo độ gợn sóng nhẹ cho mặt tuyết
+            const posAttr = groundGeo.attributes.position;
+            for (let i = 0; i < posAttr.count; i++) {
+                const x = posAttr.getX(i);
+                const y = posAttr.getY(i);
+                const dist = Math.sqrt(x * x + y * y);
+                const z = Math.sin(dist * 0.8) * 0.08 + Math.cos(x * 0.5) * 0.05;
+                posAttr.setZ(i, z);
+            }
+            groundGeo.computeVertexNormals();
+
+            const groundMat = new THREE.MeshStandardMaterial({
+                color: 0x3b6998,
+                roughness: 0.75,
+                metalness: 0.1
+            });
+            const ground = new THREE.Mesh(groundGeo, groundMat);
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            scene.add(ground);
+        }
+
+        function buildRealisticChristmasTree() {
+            foliageMeshes = [];
+
+            // 1. Thân cây gỗ chắc chắn
+            const trunkGeo = new THREE.CylinderGeometry(0.18, 0.34, 1.4, 16);
+            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3e2723, roughness: 0.9 });
+            const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+            trunk.position.y = 0.7;
+            trunk.castShadow = true;
+            trunk.receiveShadow = true;
+            treeGroup.add(trunk);
+
+            // 2. Tạo 16 tầng cành lá thông xếp xoắn ốc tự nhiên (giống cây thông thật trong ảnh)
+            const needleColors = [0x0f3d22, 0x14532d, 0x166534, 0x0b2e19];
+            const totalTiers = 16;
+
+            for (let t = 0; t < totalTiers; t++) {
+                const progress = t / (totalTiers - 1); // 0 ở dưới -> 1 ở đỉnh
+                const tierY = 0.95 + progress * 4.35;
+                const tierMaxRadius = 2.05 * (1 - progress * 0.86) + 0.12;
+                const branchesInTier = Math.max(5, Math.round(14 * (1 - progress * 0.6)));
+
+                for (let b = 0; b < branchesInTier; b++) {
+                    const angle = (b / branchesInTier) * Math.PI * 2 + t * 0.48;
+                    const branchLen = tierMaxRadius * (0.88 + Math.random() * 0.22);
+                    const branchThickness = 0.36 * (1 - progress * 0.45);
+
+                    // Mỗi nhánh thông là một chùm lá hình nón thuôn nghiêng rủ xuống
+                    const branchGeo = new THREE.ConeGeometry(branchThickness, branchLen, 7);
+                    // Xoay hình nón hướng ra ngoài & hơi rủ xuống dưới
+                    branchGeo.translate(0, branchLen * 0.45, 0);
+                    branchGeo.rotateX(Math.PI / 2 + 0.24 - progress * 0.15);
+
+                    const mat = new THREE.MeshStandardMaterial({
+                        color: needleColors[(t + b) % needleColors.length],
+                        roughness: 0.82,
+                        metalness: 0.05,
+                        flatShading: true
+                    });
+
+                    const branchMesh = new THREE.Mesh(branchGeo, mat);
+                    branchMesh.position.set(0, tierY, 0);
+                    branchMesh.rotation.y = angle;
+                    branchMesh.castShadow = true;
+                    branchMesh.receiveShadow = true;
+
+                    treeGroup.add(branchMesh);
+                    foliageMeshes.push(branchMesh);
+                }
+            }
+
+            // 3. Dây kim tuyến vàng ánh kim quấn xoắn ốc quanh cây (giống ảnh)
+            const tinselPoints = [];
+            const turns = 5.5;
+            for (let i = 0; i <= 140; i++) {
+                const p = i / 140;
+                const y = 1.0 + p * 4.25;
+                const r = (2.02 * (1 - p * 0.86) + 0.14) * 0.96;
+                const theta = p * Math.PI * 2 * turns;
+                tinselPoints.push(new THREE.Vector3(Math.cos(theta) * r, y, Math.sin(theta) * r));
+            }
+            const tinselCurve = new THREE.CatmullRomCurve3(tinselPoints);
+            const tinselGeo = new THREE.TubeGeometry(tinselCurve, 120, 0.025, 6, false);
+            const tinselMat = new THREE.MeshStandardMaterial({
+                color: 0xfde047,
+                emissive: 0xca8a04,
+                emissiveIntensity: 0.45,
+                roughness: 0.3,
+                metalness: 0.85
+            });
+            const tinselMesh = new THREE.Mesh(tinselGeo, tinselMat);
+            treeGroup.add(tinselMesh);
+
+            // 4. Các bóng đèn LED ấm áp li ti xen kẽ trên tán lá
+            fairyLightMeshes = [];
+            const lightPalette = [0xfef08a, 0xfde047, 0x38bdf8, 0xfb7185];
+            for (let i = 0; i < 65; i++) {
+                const p = Math.random();
+                const y = 1.05 + p * 4.2;
+                const r = (2.0 * (1 - p * 0.86) + 0.12) * 0.95;
+                const theta = Math.random() * Math.PI * 2;
+
+                const bulbGeo = new THREE.SphereGeometry(0.032, 8, 8);
+                const color = lightPalette[i % lightPalette.length];
+                const bulbMat = new THREE.MeshBasicMaterial({ color });
+                const bulb = new THREE.Mesh(bulbGeo, bulbMat);
+                bulb.position.set(Math.cos(theta) * r, y, Math.sin(theta) * r);
+                bulb.userData = { phase: Math.random() * Math.PI * 2, speed: 2 + Math.random() * 3 };
+                treeGroup.add(bulb);
+                fairyLightMeshes.push(bulb);
+            }
+
+            // 5. Ngôi sao vàng 5 cánh rực rỡ trên đỉnh cây
+            buildTopStar();
+
+            // 6. Luồng tia sáng (God Rays) tỏa từ ngôi sao xuống như trong ảnh
+            buildGodRays();
+        }
+
+        function buildTopStar() {
+            const starShape = new THREE.Shape();
+            const spikes = 5;
+            const outerR = 0.38;
+            const innerR = 0.16;
+            for (let i = 0; i < spikes * 2; i++) {
+                const r = i % 2 === 0 ? outerR : innerR;
+                const angle = (i * Math.PI) / spikes + Math.PI / 2;
+                const x = Math.cos(angle) * r;
+                const y = Math.sin(angle) * r;
+                if (i === 0) starShape.moveTo(x, y);
+                else starShape.lineTo(x, y);
+            }
+            starShape.closePath();
+
+            const extrudeSettings = { depth: 0.08, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.02, bevelThickness: 0.02 };
+            const starGeo = new THREE.ExtrudeGeometry(starShape, extrudeSettings);
+            starGeo.center();
+
+            const starMat = new THREE.MeshStandardMaterial({
+                color: 0xfef08a,
+                emissive: 0xfacc15,
+                emissiveIntensity: 1.4,
+                roughness: 0.2,
+                metalness: 0.9
+            });
+            topStarMesh = new THREE.Mesh(starGeo, starMat);
+            topStarMesh.position.set(0, 5.65, 0);
+            treeGroup.add(topStarMesh);
+
+            // Hào quang sáng bao quanh ngôi sao (Sprite)
+            const glowCanvas = document.createElement('canvas');
+            glowCanvas.width = 128;
+            glowCanvas.height = 128;
+            const gCtx = glowCanvas.getContext('2d');
+            const grad = gCtx.createRadialGradient(64, 64, 4, 64, 64, 62);
+            grad.addColorStop(0, 'rgba(254, 249, 195, 1)');
+            grad.addColorStop(0.35, 'rgba(250, 204, 21, 0.55)');
+            grad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+            gCtx.fillStyle = grad;
+            gCtx.fillRect(0, 0, 128, 128);
+
+            const glowTex = new THREE.CanvasTexture(glowCanvas);
+            const spriteMat = new THREE.SpriteMaterial({
+                map: glowTex,
+                transparent: true,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+            const starGlowSprite = new THREE.Sprite(spriteMat);
+            starGlowSprite.scale.set(2.2, 2.2, 1);
+            topStarMesh.add(starGlowSprite);
+        }
+
+        function buildGodRays() {
+            // Tạo các nón ánh sáng mờ tỏa ra từ đỉnh ngôi sao xuống nền trời đêm
+            starLightRays = new THREE.Group();
+            starLightRays.position.set(0, 5.65, 0);
+
+            const rayMat = new THREE.MeshBasicMaterial({
+                color: 0x38bdf8,
+                transparent: true,
+                opacity: 0.055,
+                side: THREE.DoubleSide,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+
+            for (let i = 0; i < 4; i++) {
+                const radiusBottom = 2.6 + i * 1.1;
+                const height = 6.2;
+                const coneGeo = new THREE.ConeGeometry(radiusBottom, height, 32, 1, true);
+                coneGeo.translate(0, -height / 2, 0);
+                const rayMesh = new THREE.Mesh(coneGeo, rayMat);
+                starLightRays.add(rayMesh);
+            }
+            scene.add(starLightRays);
+        }
+
+        function build3DSnowfall() {
+            const snowCount = 700;
+            const positions = new Float32Array(snowCount * 3);
+            const velocities = new Float32Array(snowCount);
+
+            for (let i = 0; i < snowCount; i++) {
+                positions[i * 3] = (Math.random() - 0.5) * 18;
+                positions[i * 3 + 1] = Math.random() * 10;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 18;
+                velocities[i] = 0.012 + Math.random() * 0.022;
+            }
+
+            const snowGeo = new THREE.BufferGeometry();
+            snowGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            snowGeo.userData = { velocities };
+
+            // Texture bông tuyết tròn mềm mại
+            const canvas = document.createElement('canvas');
+            canvas.width = 32;
+            canvas.height = 32;
+            const ctx = canvas.getContext('2d');
+            const grad = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+            grad.addColorStop(0, 'rgba(255,255,255,1)');
+            grad.addColorStop(0.6, 'rgba(224,242,254,0.6)');
+            grad.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 32, 32);
+
+            const snowTex = new THREE.CanvasTexture(canvas);
+            const snowMat = new THREE.PointsMaterial({
+                size: 0.14,
+                map: snowTex,
+                transparent: true,
+                opacity: 0.85,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            });
+
+            snowParticles = new THREE.Points(snowGeo, snowMat);
+            scene.add(snowParticles);
+        }
+
+        // Tạo mesh 3D cho từng loại vật trang trí (đặc biệt quả châu đỏ bóng bẩy như ảnh)
+        function createOrnamentMesh3D(wish) {
+            const group = new THREE.Group();
+            const typeId = wish.ornamentId || (ORNAMENTS.find(o => o.emoji === wish.ornament)?.id) || 'bauble-red';
+
+            if (typeId === 'gift') {
+                // Hộp quà 3D có nơ vàng
+                const boxGeo = new THREE.BoxGeometry(0.24, 0.24, 0.24);
+                const boxMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.35, metalness: 0.2 });
+                const box = new THREE.Mesh(boxGeo, boxMat);
+                box.castShadow = true;
+                group.add(box);
+
+                const ribbonMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7, roughness: 0.25 });
+                const r1 = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.25, 0.05), ribbonMat);
+                const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.25, 0.25), ribbonMat);
+                group.add(r1, r2);
+            } else if (typeId === 'star') {
+                // Ngôi sao nhỏ 3D
+                const starGeo = new THREE.OctahedronGeometry(0.16, 0);
+                const starMat = new THREE.MeshStandardMaterial({
+                    color: 0xfef08a,
+                    emissive: 0xf59e0b,
+                    emissiveIntensity: 0.6,
+                    metalness: 0.8,
+                    roughness: 0.2
+                });
+                const star = new THREE.Mesh(starGeo, starMat);
+                group.add(star);
+            } else {
+                // Quả châu 3D bóng bẩy phản chiếu ánh sáng (đỏ, vàng, xanh...)
+                const colorMap = {
+                    'bauble-red': 0xdc2626,
+                    'bauble-gold': 0xfacc15,
+                    'bell': 0xf59e0b,
+                    'candy': 0xf43f5e,
+                    'snowflake': 0x38bdf8,
+                    'sock': 0xb91c1c
+                };
+                const sphereColor = colorMap[typeId] || 0xdc2626;
+
+                const sphereGeo = new THREE.SphereGeometry(0.145, 24, 24);
+                const sphereMat = new THREE.MeshPhysicalMaterial({
+                    color: sphereColor,
+                    metalness: 0.65,
+                    roughness: 0.15,
+                    clearcoat: 1.0,
+                    clearcoatRoughness: 0.1
+                });
+                const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+                sphere.castShadow = true;
+                group.add(sphere);
+
+                // Chuôi kim loại vàng gắn trên đầu quả châu
+                const capGeo = new THREE.CylinderGeometry(0.035, 0.04, 0.05, 12);
+                const capMat = new THREE.MeshStandardMaterial({ color: 0xfde047, metalness: 0.9, roughness: 0.2 });
+                const cap = new THREE.Mesh(capGeo, capMat);
+                cap.position.y = 0.15;
+                group.add(cap);
+            }
+
+            // Vòng sáng báo hiệu nếu thiệp bị khóa riêng tư hoặc hẹn giờ
+            if (wish.isPrivate || (wish.timeLocked && !isChristmasUnlocked())) {
+                const ringGeo = new THREE.RingGeometry(0.17, 0.20, 24);
+                const ringMat = new THREE.MeshBasicMaterial({
+                    color: wish.isPrivate ? 0xf43f5e : 0xfacc15,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0.85
+                });
+                const ring = new THREE.Mesh(ringGeo, ringMat);
+                ring.userData.isBillboard = true;
+                group.add(ring);
+            }
+
+            group.userData = { wishId: wish.id, wishData: wish };
+            return group;
+        }
+
+        // Đồng bộ toàn bộ danh sách lời chúc thành các vật trang trí 3D trên cây
+        function syncOrnaments3D() {
+            if (!treeGroup) return;
+
+            // Xóa các vật trang trí cũ
+            ornamentMeshes.forEach(mesh => treeGroup.remove(mesh));
+            ornamentMeshes = [];
+
+            wishesList.forEach((wish, idx) => {
+                // Hỗ trợ tương thích ngược nếu dữ liệu cũ chỉ có tọa độ 2D (x, y)
+                let pos3D;
+                if (typeof wish.x3d === 'number' && typeof wish.y3d === 'number' && typeof wish.z3d === 'number') {
+                    pos3D = new THREE.Vector3(wish.x3d, wish.y3d, wish.z3d);
+                } else {
+                    const p = Math.min(0.92, Math.max(0.08, 1 - ((wish.y || 50) - 12) / 72));
+                    const y = 1.05 + p * 4.1;
+                    const r = (1.98 * (1 - p * 0.85) + 0.15);
+                    const angle = ((wish.x || 50) / 100) * Math.PI * 2 + idx;
+                    pos3D = new THREE.Vector3(Math.cos(angle) * r, y, Math.sin(angle) * r);
+                }
+
+                const ornamentObj = createOrnamentMesh3D(wish);
+                ornamentObj.position.copy(pos3D);
+                treeGroup.add(ornamentObj);
+                ornamentMeshes.push(ornamentObj);
+            });
+        }
+
+        // Tương tác Raycasting: Rê chuột xem trước vị trí & Click treo/mở quà
+        function setupPointerEvents(container) {
+            const dom = renderer.domElement;
+            const tooltip = document.getElementById('ornamentTooltip');
+
+            dom.addEventListener('pointerdown', (e) => {
+                pointerDownPos = { x: e.clientX, y: e.clientY };
+            });
+
+            dom.addEventListener('pointermove', (e) => {
+                const rect = dom.getBoundingClientRect();
+                mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                raycaster.setFromCamera(mouse, camera);
+
+                // 1. Kiểm tra rê chuột vào quả châu có sẵn
+                const ornamentHits = raycaster.intersectObjects(ornamentMeshes, true);
+                if (ornamentHits.length > 0) {
+                    let hitGroup = ornamentHits[0].object;
+                    while (hitGroup && !hitGroup.userData.wishId) {
+                        hitGroup = hitGroup.parent;
+                    }
+                    if (hitGroup && hitGroup.userData.wishData) {
+                        const w = hitGroup.userData.wishData;
+                        dom.style.cursor = 'pointer';
+                        placementMarker.visible = false;
+                        tooltip.innerHTML = `<span class="text-amber-300 font-bold">${w.ornament} ${escapeHtml(w.sender)}</span> → ${escapeHtml(w.recipient)}`;
+                        tooltip.style.left = `${e.clientX - rect.left}px`;
+                        tooltip.style.top = `${e.clientY - rect.top}px`;
+                        tooltip.classList.remove('hidden');
+                        return;
+                    }
+                }
+
+                tooltip.classList.add('hidden');
+
+                // 2. Kiểm tra rê chuột lên tán lá thông để hiện điểm đánh dấu treo đồ
+                const foliageHits = raycaster.intersectObjects(foliageMeshes, false);
+                if (foliageHits.length > 0) {
+                    dom.style.cursor = 'crosshair';
+                    const localPt = treeGroup.worldToLocal(foliageHits[0].point.clone());
+                    placementMarker.position.copy(localPt);
+                    placementMarker.visible = true;
+                } else {
+                    dom.style.cursor = 'grab';
+                    placementMarker.visible = false;
+                }
+            });
+
+            dom.addEventListener('pointerup', (e) => {
+                // Phân biệt thao tác kéo xoay camera (drag) với thao tác nhấp chọn (click)
+                const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+                if (dist > 6) return;
+
+                const rect = dom.getBoundingClientRect();
+                mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                raycaster.setFromCamera(mouse, camera);
+
+                // Ưu tiên 1: Nhấp mở quả châu / vật trang trí đã treo
+                const ornamentHits = raycaster.intersectObjects(ornamentMeshes, true);
+                if (ornamentHits.length > 0) {
+                    let hitGroup = ornamentHits[0].object;
+                    while (hitGroup && !hitGroup.userData.wishId) {
+                        hitGroup = hitGroup.parent;
+                    }
+                    if (hitGroup && hitGroup.userData.wishId) {
+                        openWishDetail(hitGroup.userData.wishId);
+                        return;
+                    }
+                }
+
+                // Ưu tiên 2: Nhấp lên tán lá cây thông 3D để treo lời chúc mới
+                const foliageHits = raycaster.intersectObjects(foliageMeshes, false);
+                if (foliageHits.length > 0) {
+                    const hitPoint = foliageHits[0].point.clone();
+                    // Đẩy nhẹ ra ngoài bề mặt tán lá 0.08 đơn vị để quả châu nổi rõ đẹp mắt
+                    const outwardDir = new THREE.Vector3(hitPoint.x, 0, hitPoint.z).normalize();
+                    hitPoint.addScaledVector(outwardDir, 0.08);
+
+                    const localPoint = treeGroup.worldToLocal(hitPoint);
+                    openCreateModal3D(
+                        Math.round(localPoint.x * 100) / 100,
+                        Math.round(localPoint.y * 100) / 100,
+                        Math.round(localPoint.z * 100) / 100
+                    );
+                }
+            });
+        }
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            const time = performance.now() * 0.001;
+
+            if (controls) controls.update();
+
+            // Ngôi sao trên đỉnh xoay nhẹ & phát sáng nhịp nhàng
+            if (topStarMesh) {
+                topStarMesh.rotation.y = time * 0.7;
+            }
+
+            // Đèn LED trên cây nhấp nháy ấm áp
+            fairyLightMeshes.forEach(bulb => {
+                const scale = 0.75 + 0.45 * Math.sin(time * bulb.userData.speed + bulb.userData.phase);
+                bulb.scale.setScalar(scale);
+            });
+
+            // Các vòng khóa bảo mật luôn hướng về phía camera
+            ornamentMeshes.forEach(group => {
+                group.children.forEach(child => {
+                    if (child.userData && child.userData.isBillboard) {
+                        child.lookAt(camera.position);
+                    }
+                });
+            });
+
+            // Tuyết rơi 3D nhẹ nhàng
+            if (snowParticles) {
+                const posAttr = snowParticles.geometry.attributes.position;
+                const vels = snowParticles.geometry.userData.velocities;
+                for (let i = 0; i < posAttr.count; i++) {
+                    let y = posAttr.getY(i) - vels[i];
+                    let x = posAttr.getX(i) + Math.sin(time + i) * 0.003;
+                    if (y < 0.05) {
+                        y = 9.5;
+                        x = (Math.random() - 0.5) * 18;
+                    }
+                    posAttr.setY(i, y);
+                    posAttr.setX(i, x);
+                }
+                posAttr.needsUpdate = true;
+            }
+
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        window.toggleAutoRotate = function() {
+            isAutoRotating = !isAutoRotating;
+            if (controls) controls.autoRotate = isAutoRotating;
+
+            const icon = document.getElementById('autoRotateIcon');
+            const text = document.getElementById('autoRotateText');
+            if (isAutoRotating) {
+                icon.classList.add('fa-spin');
+                text.textContent = 'Tự xoay: BẬT';
+            } else {
+                icon.classList.remove('fa-spin');
+                text.textContent = 'Tự xoay: TẮT';
+            }
+        };
+
+        window.resetCameraView = function() {
+            if (!camera || !controls) return;
+            camera.position.set(0, 3.3, 9.2);
+            controls.target.set(0, 2.7, 0);
+            controls.update();
+        };
+
+        // 3. KHỞI TẠO FIREBASE & ĐỒNG BỘ THỜI GIAN THỰC
+        async function initFirebase() {
+// ... existing code ... -->
+        // 4. RENDER GIAO DIỆN CHỌN VẬT TRANG TRÍ & FORM GỬI LỜI CHÚC
+        function renderPalette() {
+            const paletteEl = document.getElementById('ornamentPalette');
+            paletteEl.innerHTML = ORNAMENTS.map(item => {
+                const isSelected = selectedOrnament.id === item.id;
+                return `
+                    <button type="button" onclick="selectOrnament('${item.id}')"
+                        class="flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
+                            isSelected 
+                            ? 'bg-amber-500/25 border-amber-400 scale-105 shadow-md shadow-amber-500/20' 
+                            : 'bg-slate-900/60 border-white/10 hover:border-white/30'
+                        }">
+                        <span class="text-xl sm:text-2xl mb-0.5">${item.emoji}</span>
+                        <span class="text-[10px] text-slate-300 font-medium truncate w-full text-center">${item.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.selectOrnament = function(id) {
+            selectedOrnament = ORNAMENTS.find(o => o.id === id) || ORNAMENTS[0];
+            renderPalette();
+            showToast(`Đã chọn ${selectedOrnament.emoji} ${selectedOrnament.label}. Hãy nhấp lên tán cây 3D!`, 'info');
+        };
+
+        // Treo ngẫu nhiên lên bề mặt tán cây 3D
+        window.autoPlaceOrnament = function() {
+            const p = 0.1 + Math.random() * 0.78; // Chiều cao tương đối từ 10% -> 88%
+            const y = 1.05 + p * 4.1;
+            const r = (1.98 * (1 - p * 0.86) + 0.15);
+            const theta = Math.random() * Math.PI * 2;
+            const x = Math.cos(theta) * r;
+            const z = Math.sin(theta) * r;
+
+            openCreateModal3D(
+                Math.round(x * 100) / 100,
+                Math.round(y * 100) / 100,
+                Math.round(z * 100) / 100
+            );
+        };
+
+        function openCreateModal3D(x3d, y3d, z3d) {
+            pendingCoords3D = { x3d, y3d, z3d };
+            document.getElementById('modalSelectedIcon').textContent = selectedOrnament.emoji;
+            document.getElementById('wishForm').reset();
+            togglePinField();
+            
+            const modal = document.getElementById('createWishModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        window.closeModal = function(modalId) {
+// ... existing code ... -->
+            const newWishData = {
+                sender,
+                recipient,
+                message,
+                ornament: selectedOrnament.emoji,
+                ornamentId: selectedOrnament.id,
+                x3d: pendingCoords3D.x3d,
+                y3d: pendingCoords3D.y3d,
+                z3d: pendingCoords3D.z3d,
+                isPrivate,
+                pin,
+                timeLocked,
+                createdAtMs: Date.now()
+            };
+
+            try {
+                if (db && currentUser) {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'wishes'), {
+                        ...newWishData,
+                        createdAt: serverTimestamp()
+                    });
+                    showToast('Đã treo lời chúc lên cây thông 3D thành công! 🎄', 'success');
+                } else {
+                    newWishData.id = 'local-' + Date.now();
+                    wishesList.unshift(newWishData);
+                    renderAll();
+                    showToast('Đã treo lời chúc lên cây thông 3D (Chế độ cục bộ)! 🎄', 'success');
+                }
+                closeModal('createWishModal');
+            } catch (err) {
+                console.error('Lỗi lưu lời chúc:', err);
+                newWishData.id = 'local-' + Date.now();
+                wishesList.unshift(newWishData);
+                renderAll();
+                closeModal('createWishModal');
+                showToast('Đã lưu lời chúc trên cây thông của bạn! 🎄', 'success');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        });
+
+        // 5. HIỂN THỊ VẬT TRANG TRÍ TRÊN CÂY 3D & DANH SÁCH BÊN CẠNH
+// ... existing code ... -->
+        // 8. TIỆN ÍCH KHÁC (TOAST, COPY LINK, ESCAPE HTML)
+        window.showToast = function(msg, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bgColors = {
+                success: 'bg-emerald-900/95 border-emerald-400/50 text-emerald-100',
+                error: 'bg-rose-900/95 border-rose-400/50 text-rose-100',
+                info: 'bg-slate-900/95 border-amber-400/50 text-amber-100'
+            };
+            toast.className = `px-4 py-2.5 rounded-xl border shadow-xl backdrop-blur-md text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${bgColors[type] || bgColors.info}`;
+            toast.innerHTML = msg;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        };
+
+        window.copyShareLink = function() {
+            const tempInput = document.createElement('input');
+            tempInput.value = window.location.href;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Đã sao chép liên kết trang web! Hãy gửi cho bạn bè cùng trang trí nhé 🔗', 'success');
+        };
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // KHỞI CHẠY KHI TẢI TRANG
+        window.onload = function() {
+            initThreeScene();
+            renderPalette();
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+            initFirebase();
+        };
+    </script>
+</body>
+</html>
